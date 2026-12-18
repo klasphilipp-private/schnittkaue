@@ -1,0 +1,133 @@
+html:has(.sk-greeting[open]) { overflow: hidden }
+.sk-greeting {
+  box-sizing: border-box;
+  width: min(480px, 94vw);
+  max-width: 94vw;
+  max-height: 94vh;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #fffaf0;
+  background: #101320;
+  border: 1px solid #e8c99585;
+  border-radius: 6px;
+  box-shadow: 0 24px 96px #000a;
+  text-align: center;
+  font-family: Fira, sans-serif;
+  container-type: inline-size;
+}
+.sk-greeting::backdrop {
+  background: rgba(3,5,8,.74);
+  backdrop-filter: blur(6px);
+}
+.sk-card {
+  position: relative;
+  background: radial-gradient(ellipse at 42% 23%, #30304a, transparent 57%),
+              radial-gradient(ellipse at 84% 30%, #402334, transparent 45%), #101320;
+}
+.sk-greeting[data-phase="christmas"] .sk-card {
+  background: radial-gradient(ellipse at 50% 25%, #1c4741, transparent 55%), #081c1e;
+}
+.sk-art {
+  width: 100%;
+  display: block;
+
+}
+.sk-close {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+  width: 44px;
+  height: 44px;
+}
+.sk-close:hover { background:#ffffff14 }
+.sk-greeting button:focus-visible { outline: 2px solid #ffe6b4; outline-offset: -3px }
+.sk-words { padding: 15px 6% 33px }
+.sk-words h2 {
+  color: #ffe4af;
+  font: 370 clamp(22px,6.8cqw,33px)/1.2 Hepta,Georgia,serif;
+  letter-spacing: -.025em;
+  margin: 0 0 15px;
+  text-wrap: balance;
+}
+.sk-words p {
+  max-width: 37ch;
+  margin: 0 auto;
+  font-size: clamp(16px,3.8cqw,18px);
+  line-height: 1.48;
+  text-wrap: balance;
+}
+.sk-sign {
+  margin: 19px auto 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: clamp(11px,2.7cqw,13px);
+  color: #efd39f;
+}
+.sk-sign::before, .sk-sign::after {
+  content: '';
+  background: currentColor;
+  height: 1px;
+  width: 7%;
+  opacity: .65;
+}
+.sk-return {
+  font: inherit;
+  font-size: 15px;
+  letter-spacing: .02em;
+  color: #fff6e5;
+  background: transparent;
+  border: 1px solid #efd39f99;
+  padding: 10px 32px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.sk-return:hover { background: #ffe4af; color: #101320 }
+.sk-bulb { animation: sk-shimmer 1.55s ease-in-out 3 }
+.sk-burst { animation: sk-ignite 2.3s ease-out, sk-finale 1.8s ease-out 2.3s }
+@keyframes sk-shimmer {
+  0%, 62%, 100% { opacity: 1 }
+  30% { opacity: .36 }
+}
+@keyframes sk-finale {
+  from { opacity: 0; transform: scale(.06) }
+  42% { opacity: 1; transform: scale(.93) }
+  to { opacity: 1; transform: scale(1) }
+}
+@keyframes sk-ignite {
+  0% { opacity: 0; transform: scale(.06) }
+  23% { opacity: 1; transform: scale(.79) }
+  60% { opacity: 1; transform: scale(1) }
+  100% { opacity: 0; transform: translateY(12px) scale(1.05) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-bulb,.sk-burst { animation: none }
+}
+@media (max-height: 660px) {
+  .sk-words { padding: 8px 5% 18px }
+  .sk-words h2 { margin-bottom: 9px }
+  .sk-sign { margin: 12px auto 14px }
+  .sk-art { max-height: 45vh; max-height: 45dvh }
+}
+@media (orientation: landscape) and (max-height: 510px) and (min-width: 560px) {
+  .sk-greeting { width: min(94vw,800px) }
+  .sk-card { display: grid; grid-template-columns: 44% 56%; align-items: center }
+  .sk-art { max-height: none }
+  .sk-words { padding: 35px 27px 22px 4px }
+  .sk-words h2 { font-size: clamp(21px,4cqw,30px) }
+  .sk-words p { font-size: 16px }
+  .sk-sign { font-size: 11px }
+}

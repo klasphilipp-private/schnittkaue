@@ -42,3 +42,17 @@ Seitentitel und Beschreibung für Friseur/Schnittkaue/Recklinghausen, Canonical,
 Die Arbeitsvorschau bleibt `noindex`. Beim regulären Livegang: absolute URLs in Canonical, Open Graph, strukturierten Daten und Sitemap auf die finale Domain umstellen; Startseite mit `index,follow,max-image-preview:large` freigeben; Sitemap in robots.txt referenzieren und in Google Search Console einreichen. Rechtstextseiten können `noindex` behalten. Google entscheidet selbst über das letztlich angezeigte Bild und Snippet.
 
 Quellen: https://developers.google.com/search/docs/appearance/google-images und https://developers.google.com/search/docs/appearance/structured-data/local-business
+
+## Festtagsgrüße 2026/27
+
+Die Startseite lädt das Dialogmodul. Weihnachten läuft ab dem 18. Dezember 2026 bis einschließlich 26. Dezember. Vom 27. Dezember bis einschließlich 6. Januar gilt ein gemeinsames Jahreswechselmotiv mit Textwechsel zum 1. Januar. Alle Grenzen liegen bei 00:00 Uhr in Berlin. Nach dem 6. Januar gibt es keine Anzeige und keine automatische Wiederholung im Folgejahr.
+
+Für Cloudflare Pages vor der Aktivierung:
+
+1. Eine eigene D1-Datenbank für die Grüße erstellen, dort `festtage.sql` ausführen und die Datenbank unter `GREETINGS_DB` binden. Für Vorschau und Produktion getrennte Datenbanken verwenden.
+2. Pro Umgebung ein zufälliges Geheimnis mit mindestens 32 Zufallsbytes unter `GREETINGS_SECRET` hinterlegen. Bis zum Ende der Aktion stabil halten. Änderungen würden bereits verwendete Prüfwerte ungültig machen.
+3. Den Entwurf in der Datenschutzerklärung einschließlich der Interessenabwägung vor dem Livegang prüfen. Die Tabelle enthält ausschließlich den je Motiv getrennten HMAC und den Ablaufzeitpunkt. Abgelaufene Einträge werden beim nächsten POST bereinigt. Nach dem 6. Januar den Leerstand prüfen, Datenbank und Geheimnis nach Abschluss der Aktion entfernen.
+4. Über Pages mit Functions bereitstellen. Auf der Vorschau-URL in zwei Tabs mit derselben öffentlichen Adresse testen. Nur einmal darf POST /api/festtage den Status 200 liefern, anschließend 204. Ohne Bindings oder auf einer rein statischen Vorschau bleibt das Popup aus. Bei gemeinsam genutzten Anschlüssen teilen sich Geräte den Gruß. Bei neuer IP kann er wieder erscheinen. Die erste erfolgreiche Freigabe auf dem Server zählt, auch bei Abbruch der Verbindung.
+5. Die Tests laufen mit Node 24 über `node --test tests/festtage.test.mjs`. Bei einem lokalen Test mit Wrangler nur lokale Testdaten verwenden. Die Startseite ruft den Endpunkt auch nach Aktionsende bis Anfang Februar zur Bereinigung auf. Anschließend die Einbindung und den Endpunkt entfernen.
+
+Die frühere Beschreibung der GitHub-Pages-Vorschau oben bezieht sich auf den statischen Teil. Der produktive Gruß setzt Cloudflare Pages mit Functions voraus.

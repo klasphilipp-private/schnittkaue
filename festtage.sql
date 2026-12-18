@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS festtage (
+  token BLOB PRIMARY KEY NOT NULL,
+  expires INTEGER NOT NULL
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS festtage_expiry ON festtage(expires);
