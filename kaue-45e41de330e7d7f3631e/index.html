@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Schnittkaue · Vorschau</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../assets/favicon.png">
+<style id="gate">
+body{margin:0;background:#111;color:#cfd3e5;font:17px/1.5 system-ui,sans-serif}
+main{width:min(440px,86%);text-align:center;margin:15vh auto}
+h1{font:normal 30px Georgia,serif;color:#fff}
+</style>
+</head>
+<body>
+<header></header>
+<main id="app">
+<img src="../assets/logo.png" width="154" alt="Schnittkaue">
+<h1>Private Vorschau</h1>
+<p role="status" id="notice">Bitte öffne den vollständigen Link, den Du erhalten hast.</p>
+<noscript>Für die Vorschau ist JavaScript erforderlich.</noscript>
+</main>
+<footer></footer>
+<dialog id="modal"></dialog>
+<div id="toast" role="status"></div>
+<script>
+addEventListener('hashchange', () => location.reload());
+(async () => {
+  const hint = document.getElementById('notice');
+  const fragment = location.hash.slice(1);
+  if (!/^[a-f0-9]{32}$/.test(fragment)) return;
+  hint.textContent = 'Vorschau wird geladen …';
+  try {
+    const raw = Uint8Array.from(fragment.match(/../g), b => parseInt(b, 16));
+    const key = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    const response = await fetch('./preview.bin',{credentials:'omit'});
+    if (!response.ok) throw new Error();
+    const data = new Uint8Array(await response.arrayBuffer());
+    const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:data.slice(0,12)},key,data.slice(12));
+    const {style,code,photos} = JSON.parse(new TextDecoder().decode(plain));
+    window.previewPhotos = photos;
+    document.getElementById('gate').textContent = style;
+    document.title = 'Schnittkaue · Dein Termin (Demo)';
+    const js = document.createElement('script');
+    js.textContent = code;
+    document.body.appendChild(js);
+  } catch {
+    hint.textContent = 'Die Vorschau lässt sich nicht öffnen. Prüfe bitte die Verbindung und den vollständigen Link einschließlich des Teils hinter dem #.';
+  }
+})();
+</script>
+</body></html>
