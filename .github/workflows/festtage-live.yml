@@ -8,19 +8,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Weihnachtsgruß beim ersten Aufruf und keine Wiederholung
+      - name: Popup auf der Startseite im mobilen Chrome-Fenster
         shell: bash
         run: |
           set -eu
-          request() {
-            curl -4 -sS --max-time 12 -o "$1" -w '%{http_code}' \
-              -X POST -H 'Origin: https://schnittkaue.de' -H 'X-Schnittkaue: festtage' \
-              https://schnittkaue.de/api/festtage
-          }
-          first=$(request first.json)
-          second=$(request second.json)
-          echo "Erster Aufruf $first, zweiter Aufruf $second"
-          test "$first" = 200
-          jq -e '.phase == "christmas"' first.json
-          test "$second" = 204
-          test ! -s second.json
+          for visit in 1 2; do
+            timeout 40s google-chrome --headless --disable-gpu --window-size=390,844 \
+              --user-data-dir="$RUNNER_TEMP/chrome-$visit" --virtual-time-budget=7000 \
+              --dump-dom https://schnittkaue.de/ > "$visit.html"
+            grep -q 'festtage-start.js' "$visit.html"
+          done
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Dialog(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.open = False
+              def handle_starttag(self, name, attrs):
+                  a = dict(attrs)
+                  if name == 'dialog' and a.get('class') == 'sk-greeting' and 'open' in a:
+                      self.open = a.get('data-phase') == 'christmas'
+          for i in [1,2]:
+              html = Path(str(i) + '.html').read_text()
+              d = Dialog()
+              d.feed(html)
+              print(f"Visit {i} Christmas dialog open = {d.open}")
+              assert d.open == (i == 1)
+              if i == 1:
+                  assert "Frohe Weihnachten!" in html and 'class="sk-bulb"' in html
+          PY
