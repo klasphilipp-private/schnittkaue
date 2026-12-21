@@ -1,0 +1,26 @@
+name: Festtagsgruß auf schnittkaue.de prüfen
+on:
+  push:
+    branches: ['test/festtage-live-2026-12-21']
+permissions: {}
+jobs:
+  festtage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Weihnachtsgruß beim ersten Aufruf und keine Wiederholung
+        shell: bash
+        run: |
+          set -eu
+          request() {
+            curl -4 -sS --max-time 12 -o "$1" -w '%{http_code}' \
+              -X POST -H 'Origin: https://schnittkaue.de' -H 'X-Schnittkaue: festtage' \
+              https://schnittkaue.de/api/festtage
+          }
+          first=$(request first.json)
+          second=$(request second.json)
+          echo "Erster Aufruf $first, zweiter Aufruf $second"
+          test "$first" = 200
+          jq -e '.phase == "christmas"' first.json
+          test "$second" = 204
+          test ! -s second.json
